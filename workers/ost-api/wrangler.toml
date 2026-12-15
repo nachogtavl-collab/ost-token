@@ -1,4 +1,5 @@
 name = "ost-api"
+account_id = "acb27427573b9ad51bf057c40ef49d61"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
 # Required by @solana/web3.js (Buffer / Node crypto shims). Added for the
