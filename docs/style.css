@@ -9208,6 +9208,7 @@ select.sim-input { cursor: pointer; }
   padding: 22px 18px 18px;
   background: linear-gradient(180deg, transparent, rgba(2,4,9,.92));
   z-index: 1;
+  pointer-events: none;   /* a label over the video: taps go to the play button under it */
 }
 
 .sx-montage-caption h3 {
