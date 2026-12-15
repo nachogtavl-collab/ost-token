@@ -157,7 +157,7 @@
 #ostMeshApp[data-layout="phone"] .omx-seg, #ostMeshApp[data-layout="drawer"] .omx-seg { height: 44px; }
 
 /* ---------- F. Avatars (ONE component, ONE shape), presence, verified ---------- */
-:is(#ostMeshApp,#omxSheet,#oslSheet,#oslLight,#oslStory,#omxCall,.omx-toasts) .omx-av { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: var(--omx-av-md); height: var(--omx-av-md); border-radius: 50%; background: var(--av, var(--omx-id-8)); color: var(--omx-av-fg); box-shadow: var(--omx-av-ring); font-size: 17px; font-weight: var(--omx-fw-semibold); line-height: 1; overflow: visible; user-select: none; }
+:is(#ostMeshApp,#omxSheet,#oslSheet,#oslLight,#oslStory,#omxCall,.omx-toasts) .omx-av { position: relative; display: inline-grid; grid-template: 100% / 100%; place-items: center; flex: 0 0 auto; width: var(--omx-av-md); height: var(--omx-av-md); border-radius: 50%; background: var(--av, var(--omx-id-8)); color: var(--omx-av-fg); box-shadow: var(--omx-av-ring); font-size: 17px; font-weight: var(--omx-fw-semibold); line-height: 1; overflow: visible; user-select: none; }
 :is(#ostMeshApp,#omxSheet,#oslSheet,#oslLight,#oslStory,#omxCall,.omx-toasts) .omx-av > img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 :is(#ostMeshApp,#omxSheet,#oslSheet,#oslLight,#oslStory,#omxCall,.omx-toasts) .omx-av.xs { width: var(--omx-av-xs); height: var(--omx-av-xs); font-size: 12px; }
 :is(#ostMeshApp,#omxSheet,#oslSheet,#oslLight,#oslStory,#omxCall,.omx-toasts) .omx-av.sm { width: var(--omx-av-sm); height: var(--omx-av-sm); font-size: 15px; }

@@ -124,6 +124,7 @@ if (!window.OST_MESH_APP) {
       if (act) t.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); kill(); try { act.run(); } catch (_) {} });
       if (tap) {
         t.classList.add('tap'); t.setAttribute('role', 'button'); t.tabIndex = 0;
+        if (opts.avatar) t.dataset.peer = String(opts.avatar);         // openChat() clears it: the notice never covers the chat it announces
         if (opts.sub) t.setAttribute('aria-label', msg + ': ' + opts.sub + ' (open)');
         const go = () => { kill(); try { closeSheet(-1); tap(); } catch (_) {} };   // the tap navigates: an open sheet is left behind, not kept on top
         t.addEventListener('click', go);
@@ -2009,6 +2010,7 @@ if (!window.OST_MESH_APP) {
     if (!validAddr(a)) return;
     opts = opts || {};
     closeSheet(-1, true);                                            // a sheet (e.g. "Reset identity?", another chat's ⋯) never stays over a new chat
+    if (toastHost) Array.from(toastHost.children).forEach((x) => { if (x.dataset.peer === a) x.remove(); });
     const prev = S.view === 'chat' ? S.peer : null, c = contact(a);
     // the unread divider sits above the first message that arrived while the chat was closed
     S.unreadFrom = null;

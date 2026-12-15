@@ -179,6 +179,7 @@
 #ostMeshApp .osl-guide li.next > .omx-i { color: var(--omx-accent); }
 #ostMeshApp .osl-guide li .omx-textbtn { margin-left: auto; height: 32px; }
 #ostMeshApp .osl-guide .osl-ghd { display: inline-flex; align-items: center; gap: 8px; }
+@media (pointer: coarse) { #ostMeshApp .osl-guide .osl-ghd button { min-width: 44px; min-height: 44px; margin: -8px 0; } }
 #ostMeshApp .osl-guide-in { margin: 4px var(--omx-gutter) 16px; }
 #ostMeshApp .osl-prog { height: 4px; margin: 0 var(--omx-gutter) 8px; border-radius: var(--omx-r-full); background: var(--omx-surface-3); overflow: hidden; }
 #ostMeshApp .osl-prog > i { display: block; height: 100%; border-radius: inherit; background: var(--omx-accent); }
