@@ -190,6 +190,13 @@ OST_VAULT_LOW_WATER = "1000000000"
 # /positions has been live for a few days. Payouts never read /positions.
 POSITIONS_AUTH_MODE = "log"
 #
+# POST /wallet/events is wallet-signed too (the live docs/ost-auth.js has
+# signed it since 2026-10-01; its only caller is wallet-extras.js
+# shareWalletEvent through the signing fetch). It follows WALLET_AUTH_MODE
+# ("enforce"). ROLLBACK ONLY: uncomment to verify-and-tag instead of 401 while
+# a client that posts unsigned is still live.
+# WALLET_EVENTS_AUTH_MODE = "log"
+#
 # STAGING ONLY — never set on production: "1" makes /wallet/payout and
 # /wallet/cosign/submit throw right after broadcasting (simulated Durable
 # Object reset) to exercise the recovery paths (plan §5 worker acceptance 2).
