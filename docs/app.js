@@ -29,18 +29,25 @@
   if (navToggle) navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
 
   /* Active link highlight */
-  const sections = $$('section[id]');
-  const navAnchors = $$('.nav-links a');
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        navAnchors.forEach(a => {
-          a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
-        });
-      }
-    });
-  }, { threshold: 0.3 });
-  sections.forEach(s => observer.observe(s));
+  // The section under the top third of the screen. (An IntersectionObserver with a
+  // 30% threshold never fired for sections taller than ~3 screens, so the highlight stuck.)
+  const sections = $$('section[id]').filter(s => !s.parentElement.closest('section[id]'));
+  let navSpyQueued = false;
+  const navSpy = () => {
+    navSpyQueued = false;
+    const line = innerHeight * 0.33;
+    let current = null;
+    for (const s of sections) {
+      const r = s.getBoundingClientRect();
+      if (r.height && r.top <= line && r.bottom > line) { current = s.id; break; }
+    }
+    if (!current) return;
+    $$('.nav-links a[href^="#"]').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+  };
+  const queueNavSpy = () => { if (!navSpyQueued) { navSpyQueued = true; requestAnimationFrame(navSpy); } };
+  addEventListener('scroll', queueNavSpy, { passive: true });
+  addEventListener('hashchange', () => setTimeout(queueNavSpy, 300));
+  queueNavSpy();
 
   /* ---------- LANGUAGE / i18n ---------- */
   const langTrigger = $('#langTrigger');

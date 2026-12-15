@@ -79,37 +79,9 @@
   }
 
   /* ---------- 3. Active nav link (scroll spy, mobile + desktop) ---------- */
-  function wireScrollSpy() {
-    var links = Array.prototype.slice.call(document.querySelectorAll('#nav .nav-links a[href^="#"]'));
-    if (!links.length) return;
-    var sections = links
-      .map(function (a) {
-        var id = a.getAttribute('href').slice(1);
-        var el = id ? document.getElementById(id) : null;
-        return el ? { link: a, el: el } : null;
-      })
-      .filter(Boolean);
-    if (!sections.length) return;
-
-    function update() {
-      var scrollY = window.scrollY + 120;
-      var current = null;
-      for (var i = 0; i < sections.length; i++) {
-        var top = sections[i].el.offsetTop;
-        if (scrollY >= top) current = sections[i];
-        else break;
-      }
-      links.forEach(function (a) { a.classList.remove('active'); });
-      if (current) current.link.classList.add('active');
-    }
-    var ticking = false;
-    window.addEventListener('scroll', function () {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(function () { update(); ticking = false; });
-    }, { passive: true });
-    update();
-  }
+  // The active nav link is set in one place: app.js (navSpy). A second copy here
+  // read a link list captured before Markets / Games were added and fought it.
+  function wireScrollSpy() {}
 
   /* ---------- 4. Hide stale prediction widget outside Wallet > Predict tab ---------- */
   function relocatePrediction() {
