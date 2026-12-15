@@ -94,6 +94,7 @@ const PRECACHE_PATHS = [
   './ost-currency-format.js?v=2',
   './realtime.js?v=7',
   './ost-notifications.js?v=4',
+  './market-catalog.js?v=1',
   './app.js?v=276',
   './ost-predict-mobile.js?v=51',
   './ost-predict-mobile.css?v=15',

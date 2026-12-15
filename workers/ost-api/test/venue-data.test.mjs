@@ -37,3 +37,9 @@ test('old history queries map to the new API', () => {
   assert.match(q('interval=max&fidelity=720'), /interval=max&bucket_seconds=43200/);
   assert.equal(historyQuery(new URLSearchParams('market=x')), null);
 });
+test('a finished market cannot be bought; an unreachable venue does not block', async () => {
+  const { marketEnded } = await import('../src/venue-data.js');
+  venue({ closed: true }); assert.equal(await marketEnded('608565'), true);
+  venue({ closed: false }); assert.equal(await marketEnded('608565'), false);
+  globalThis.fetch = async () => { throw new Error('down'); }; assert.equal(await marketEnded('608565'), false);
+});

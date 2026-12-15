@@ -313,6 +313,8 @@
         return R('Settled by the OST server', 'This ticket is paid to your play balance by the OST server, not by a wallet payout. Nothing was sent — check your play balance.');
       case 'ticket_unverified':
         return R('Ticket not verified', 'This ticket doesn’t match a confirmed stake, so nothing was paid.');
+      case 'market_closed':
+        return R('This market has ended', 'It can no longer be bought. Nothing was taken.');
       case 'ticket_lost':
         return R('This ticket lost', 'The market settled against it, so there is nothing to pay.');
       case 'stake_too_large':

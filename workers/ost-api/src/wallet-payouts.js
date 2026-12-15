@@ -34,7 +34,7 @@
    ========================================================================== */
 import { PublicKey } from '@solana/web3.js';
 import * as Pool from './solana-pool.js';
-import { ticketTruth, serverCanVerify } from './venue-data.js';
+import { ticketTruth, serverCanVerify, marketEnded } from './venue-data.js';
 
 const CORS_HEADERS = {
   'access-control-allow-origin': '*',
@@ -1192,6 +1192,9 @@ export class PayoutGate {
         if (!serverCanVerify(f.market) && amt > maxStake) {
           return fail(409, 'stake_too_large', 'The most you can stake on this ticket is ' + maxStake + ' OST, because a win here can pay at most ' + CLIENT_WALLET_CAP_24H_OST + ' OST of profit. Nothing was taken.', { maxStake });
         }
+      }
+      if (poolDest && memo.indexOf(PREDICTION_MEMO_PREFIX) === 0 && await marketEnded(parsePredictionMemo(memo).market)) {
+        return fail(409, 'market_closed', 'This market has already ended, so it can no longer be bought. Nothing was taken.');
       }
       quote = { ostAmount: amt, asset, mint: mintUsed.toBase58() };
       let destExists = null;

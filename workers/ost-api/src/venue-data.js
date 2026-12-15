@@ -83,3 +83,8 @@ export async function ticketTruth(stake, { roundResult, now = Date.now() } = {})
   return { maxOst: amount / entry * current, basis: 'polymarket' };
 }
 export const serverCanVerify = (market) => /^\d{1,10}$/.test(String(market || ''));
+// Has this Polymarket market stopped trading? Unknown counts as "no": a slow venue never blocks a buy.
+export async function marketEnded(market) {
+  if (!serverCanVerify(market)) return false;
+  try { return (await getJson(GAMMA + '/markets/' + market, 3000)).closed === true; } catch (_) { return false; }
+}
