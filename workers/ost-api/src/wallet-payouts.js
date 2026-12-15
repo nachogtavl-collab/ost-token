@@ -34,6 +34,7 @@
    ========================================================================== */
 import { PublicKey } from '@solana/web3.js';
 import * as Pool from './solana-pool.js';
+import { ticketTruth, serverCanVerify } from './venue-data.js';
 
 const CORS_HEADERS = {
   'access-control-allow-origin': '*',
@@ -376,7 +377,7 @@ export class PayoutGate {
     // counts only its PROFIT: paying a user's own stake back extracts nothing.
     let budget = null;
     if (!internal) {
-      const capAmt = ticket ? Math.max(0, r6(amt - ticket.stakeOst)) : amt;
+      const capAmt = ticket ? (ticket.verified ? 0 : Math.max(0, r6(amt - ticket.stakeOst))) : amt;
       const rb = await this.reservePayoutBudget(walletStr, capAmt);
       if (rb.response) return rb.response;
       budget = rb.reservation;
@@ -755,6 +756,13 @@ export class PayoutGate {
     if (sv.response) return sv;
     const stake = sv.stake;
     if (stake.wallet !== wallet) return { response: fail(403, 'ticket_unverified', 'This ticket was staked by a different wallet.', { ticketId }) };
+    // First choice: the server checks the market itself. A verified win is owed
+    // in full, so it is exempt from the daily caps for unverified claims.
+    let truth = null;
+    try { truth = await ticketTruth(stake, { roundResult: (openAt) => this.btcRound(openAt) }); }
+    catch (e) { console.warn('ticket check unavailable', String((e && e.message) || e).slice(0, 120)); }
+    if (truth && truth.lost) return { response: fail(409, 'ticket_lost', 'This market settled against this ticket, so there is nothing to pay. Nothing was sent.', { ticketId }) };
+    if (truth && amt <= truth.maxOst * 1.0001 + 1e-6) return { ticket: { id: ticketId, maxOst: r6(truth.maxOst), stakeOst: stake.amount, verified: truth.basis } };
     // The OUTCOME of a wallet ticket is still client-asserted (D3 Phase 1), so
     // the bound is a server-side multiple of the stake. The memo price (user-
     // written) can only make it smaller, never larger.
@@ -766,6 +774,14 @@ export class PayoutGate {
       return { response: fail(409, 'payout_exceeds_ticket', 'This ticket can pay at most ' + maxOst + ' OST. While fast-market and venue results are not verified by the OST server (devnet), a ticket pays at most ' + Math.min(mult, r6(priceMult)) + 'x its ' + stake.amount + ' OST stake. Nothing was sent.', { maxOst, ticketId, stakeOst: stake.amount, maxMultiple: mult }) };
     }
     return { ticket: { id: ticketId, maxOst, stakeOst: stake.amount } };
+  }
+
+  async btcRound(openAt) {
+    const hub = this.env && this.env.NATIVE_MARKET_HUB;
+    if (!hub) return null;
+    const r = await hub.get(hub.idFromName('ost-native-market-hub-v1')).fetch('https://ost-native-market-hub.local/btc/round-result?openAt=' + openAt);
+    const j = await r.json().catch(() => null);
+    return j && j.found ? j : null;
   }
 
   // Is this cosign record a wallet-ticket stake? Only a peer-transfer of OST
@@ -784,7 +800,7 @@ export class PayoutGate {
     return {
       ok: true, wallet: record.wallet, amount: r6(record.amount), mint: record.mint,
       price: Number(f.price) || null, side: f.side || '', market: f.market || '',
-      memo: String(record.memo).slice(0, 200), verifiedAt: Date.now(), via: 'cosign:' + cosignId
+      memo: String(record.memo).slice(0, 200), placedAt: Number(record.createdAt) || null, verifiedAt: Date.now(), via: 'cosign:' + cosignId
     };
   }
   // -> { stake } | { response }
@@ -1167,6 +1183,16 @@ export class PayoutGate {
       const poolDest = destStr === pool.publicKey.toBase58();
       const bad = await tokenCheck(ownerAta, amt, asset);
       if (bad) return bad;
+      // Never take a stake whose win could not be paid: on markets the server
+      // cannot check, a ticket's profit is limited by the daily cap.
+      if (poolDest && memo.indexOf(PREDICTION_MEMO_PREFIX) === 0) {
+        const f = parsePredictionMemo(memo), px = Number(f.price);
+        const profit = Math.min(this.ticketMaxMultiple(), 1 / Math.min(0.999, Math.max(TICKET_MIN_PRICE, px > 0 ? px : TICKET_MIN_PRICE))) - 1;
+        const maxStake = Math.floor(CLIENT_WALLET_CAP_24H_OST / profit);
+        if (!serverCanVerify(f.market) && amt > maxStake) {
+          return fail(409, 'stake_too_large', 'The most you can stake on this ticket is ' + maxStake + ' OST, because a win here can pay at most ' + CLIENT_WALLET_CAP_24H_OST + ' OST of profit. Nothing was taken.', { maxStake });
+        }
+      }
       quote = { ostAmount: amt, asset, mint: mintUsed.toBase58() };
       let destExists = null;
       if (!poolDest) { try { destExists = await Pool.ataExists(null, destAta); } catch (_) { destExists = null; } }

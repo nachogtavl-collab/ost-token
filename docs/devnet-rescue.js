@@ -422,7 +422,7 @@
   // -----------------------------------------------------------------------
   // PAYOUT OST (pool -> user). Keyed by business object, never by amount.
   // -----------------------------------------------------------------------
-  var DEFINITIVE_PAYOUT_REFUSALS = /^(invalid_|server_only_kind|credits_retired|rate_limited|cap_|cap_exceeded|daily_wallet_cap|daily_global_cap|insufficient_pool|solvency_cap|reserve_protected|balance_unknown|wallet_auth_required|unauthorized|already_paid|forbidden|bad_|missing_|mint_not_sponsored|below_rent_minimum|keep_rent_reserve|rpc_unavailable|verify_unavailable|price_unavailable|ticket_unverified|server_settled|payout_exceeds_ticket|payout_id_conflict)/;
+  var DEFINITIVE_PAYOUT_REFUSALS = /^(invalid_|server_only_kind|credits_retired|rate_limited|cap_|cap_exceeded|daily_wallet_cap|daily_global_cap|insufficient_pool|solvency_cap|reserve_protected|balance_unknown|wallet_auth_required|unauthorized|already_paid|forbidden|bad_|missing_|mint_not_sponsored|below_rent_minimum|keep_rent_reserve|rpc_unavailable|verify_unavailable|price_unavailable|ticket_unverified|ticket_lost|server_settled|payout_exceeds_ticket|payout_id_conflict)/;
   // A 5xx that the worker words as "nothing was sent / nothing was paid" is a
   // refusal before broadcast too (new worker: preBroadcastResponse).
   function saysNothingSent(err) {

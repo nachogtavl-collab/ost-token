@@ -69,8 +69,7 @@
     if (c && (c.p || Date.now() - c.at < 10 * 60 * 1000)) return c.p || Promise.resolve(c.pts);
     var R = RANGES[range] || RANGES['1w'];
     var q = 'market=' + tok + '&interval=' + R.interval + '&fidelity=' + R.fidelity;
-    var p = fetch(CLOB + '/prices-history?' + q).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .catch(function () { return fetch(API + '/clob/prices-history?' + q).then(function (r) { return r.ok ? r.json() : null; }); })
+    var p = fetch(API + '/clob/prices-history?' + q).then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (j) {
         var pts = ((j && j.history) || []).map(function (x) { return { t: Number(x.t) * 1000, y: Number(x.p) * 100 }; })
           .filter(function (x) { return x.t > 0 && x.y >= 0 && x.y <= 100; });

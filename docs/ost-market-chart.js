@@ -103,8 +103,7 @@
     if (c && c.err && now - c.at < ERR_TTL) return Promise.reject(new Error('cooldown'));
     var R = RANGES[range] || RANGES['1w'];
     var q = 'market=' + tok + '&interval=' + R.interval + '&fidelity=' + R.fidelity;
-    var p = fetchJson(CLOB + '/prices-history?' + q, 7000)
-      .catch(function () { return fetchJson(API + '/clob/prices-history?' + q, 8000); })
+    var p = fetchJson(API + '/clob/prices-history?' + q, 9000)   // Polymarket retired the direct CLOB route (410)
       .then(function (j) { var pts = toPts(j && j.history); cache[key] = { at: Date.now(), pts: pts }; return pts; })
       .catch(function (e) { cache[key] = { at: Date.now(), pts: (c && c.pts) || [], err: true }; throw e; });
     cache[key] = { at: now, pts: (c && c.pts) || [], p: p };

@@ -228,7 +228,7 @@
         return R('Too many requests', 'Try again in ' + fmtWait(b.retryAfterMs || (b.retryAfter ? b.retryAfter * 1000 : 60000)) + '. Nothing was sent.', { retryable: true });
       case 'daily_wallet_cap':
       case 'cap_reached':
-        return R('Daily limit reached', (b.remaining != null ? 'Remaining today for this wallet: ' + fmtNum(b.remaining) + ' OST.' : 'This wallet reached today’s limit.') + ' Try again tomorrow.');
+        return R('Daily limit reached', (b.remaining != null ? 'Remaining today for this wallet: ' + fmtNum(b.remaining) + ' OST.' : 'This wallet reached today’s limit.') + ' Nothing was sent.');
       case 'already_paid':
         return R('Already paid', 'This was paid earlier' + ((x.sig) ? ' (tx ' + shortSig(x.sig) + ').' : '.') + ' Nothing more to do.', { sig: x.sig || undefined });
       case 'wallet_auth_required':
@@ -313,6 +313,10 @@
         return R('Settled by the OST server', 'This ticket is paid to your play balance by the OST server, not by a wallet payout. Nothing was sent — check your play balance.');
       case 'ticket_unverified':
         return R('Ticket not verified', 'This ticket doesn’t match a confirmed stake, so nothing was paid.');
+      case 'ticket_lost':
+        return R('This ticket lost', 'The market settled against it, so there is nothing to pay.');
+      case 'stake_too_large':
+        return R('Stake too large', 'The most you can stake on this ticket is ' + fmtNum(b.maxStake) + ' OST. Nothing was taken.');
       case 'payout_exceeds_ticket':
         return R('More than this ticket can pay', (b.maxOst != null ? 'This ticket can pay at most ' + fmtNum(b.maxOst, 4) + ' OST.' : 'That is more than this ticket can pay.') + ' Nothing was paid.');
       case 'payout_id_conflict':

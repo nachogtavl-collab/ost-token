@@ -11,6 +11,7 @@ import { handleAdRequest } from './ad-treasury.js';
 import { handleAnchorRequest } from './ost-anchor.js';
 import { handleBalanceTruth } from './balance-truth.js';
 import { verifyWalletAuth, isProtectedPath, issueSession } from './wallet-auth.js';
+import { priceHistory } from './venue-data.js';
 
 // ── Phase 1: ONE wallet-auth choke point in front of every wallet-scoped mutation.
 // WALLET_AUTH_MODE: 'log' (verify + tag response, never block) until the client
@@ -4716,6 +4717,12 @@ const OST_ROUTER = {
       // and falls back to GET /spot below, which is Coinbase-backed and works
       // from the edge — that's the path for regions where Binance is blocked.
     };
+    if (method === 'GET' && path === '/clob/prices-history') {
+      try {
+        const h = await priceHistory(url.searchParams);
+        return h ? json(h, 200, { 'cache-control': 'public, max-age=30' }) : json({ error: 'invalid_token' }, 400);
+      } catch (err) { return json({ error: 'history_unavailable', message: String(err?.message || err).slice(0, 120) }, 502); }
+    }
     for (const prefix of Object.keys(RELAY_HOSTS)) {
       if (method === 'GET' && (path === prefix || path.startsWith(prefix + '/'))) {
         const upstream = RELAY_HOSTS[prefix] + path.slice(prefix.length) + url.search;
@@ -5366,7 +5373,7 @@ const OST_ROUTER = {
       const [book, trades, history] = await Promise.all([
         polyClob(env, '/book', `token_id=${encodeURIComponent(id)}`),
         polyClob(env, '/trades', `market=${encodeURIComponent(id)}&limit=20`),
-        polyData(env, '/prices-history', `market=${encodeURIComponent(id)}&interval=1d&fidelity=10`)
+        priceHistory(new URLSearchParams({ market: id, interval: '1d', fidelity: '10' })).catch(() => null)
       ]);
       if (!gmkt) return json({ error: 'market_not_found', id }, 404);
       return json({

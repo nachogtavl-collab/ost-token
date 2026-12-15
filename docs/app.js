@@ -4242,7 +4242,7 @@
         var code = String(err.code || (err.body && err.body.error) || '');
         var status = Number(err.status || (err.body && err.body.status) || 0);
         if (err.sig || (err.body && err.body.sig) || err.pending) return false;
-        if (/^(no_wallet|user_rejected|insufficient_|no_token_account|below_rent_minimum|keep_rent_reserve|rate_limited|wallet_auth_required|unauthorized|invalid_|missing_|blockhash_expired|simulation_failed|price_moved|wallet_cannot_sign|recipient_needs_account|cosign_not_found|credits_retired|daily_wallet_cap|rail_loading|transaction_failed)/.test(code)) return true;
+        if (/^(no_wallet|user_rejected|insufficient_|no_token_account|below_rent_minimum|keep_rent_reserve|rate_limited|wallet_auth_required|unauthorized|invalid_|missing_|blockhash_expired|simulation_failed|price_moved|stake_too_large|wallet_cannot_sign|recipient_needs_account|cosign_not_found|credits_retired|daily_wallet_cap|rail_loading|transaction_failed)/.test(code)) return true;
         if (status >= 400 && status < 500 && !/unconfirmed|unknown|pending|in_progress/.test(code)) return true;
         try {
           if (window.OST_MONEY_ERRORS && typeof window.OST_MONEY_ERRORS.humanize === 'function') {

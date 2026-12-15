@@ -841,8 +841,7 @@
     if (!ids.length) { _realHist[m.id] = { at: Date.now(), pts: [], none: true }; return; }
     _realHist[m.id] = { at: Date.now(), pts: (c && c.pts) || [], loading: true };
     var q = 'market=' + encodeURIComponent(ids[0]) + '&interval=1w&fidelity=60';
-    fetch('https://clob.polymarket.com/prices-history?' + q).then(function (r) { if (!r.ok) throw new Error('clob ' + r.status); return r.json(); })
-      .catch(function () { return fetch(API + '/clob/prices-history?' + q).then(function (r) { return r.ok ? r.json() : null; }); })
+    fetch(API + '/clob/prices-history?' + q).then(function (r) { if (!r.ok) throw new Error('clob ' + r.status); return r.json(); })
       .then(function (j) {
         var h = (j && j.history) || [];
         var pts = h.map(function (x) { return { t: Number(x.t) * 1000, y: Number(x.p) * 100 }; }).filter(function (x) { return x.t > 0 && x.y >= 0 && x.y <= 100; });
