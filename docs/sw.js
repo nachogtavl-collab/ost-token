@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ost-pwa-cache-v493';
+const CACHE_NAME = 'ost-pwa-cache-v494';
 const RUNTIME_CACHE = 'ost-pwa-runtime-v260';
 const CACHE_PREFIX = 'ost-pwa-';
 
@@ -112,11 +112,16 @@ const PRECACHE_PATHS = [
   './wallet-extras.js?v=211',
   './ost-wallet-home.js?v=3',
   './ost-wallet-home.css?v=3',
-  './ost-mesh-app.js?v=6',
-  './ost-mesh-app.css?v=2',
-  './ost-mesh-call.js?v=2',
-  './ost-social.js?v=5',
-  './ost-social.css?v=2',
+  './ost-mesh-app.js?v=7',
+  './ost-mesh-icons.js?v=1',
+  './ost-mesh-chat-ui.js?v=1',
+  './ost-mesh-tokens.css?v=1',
+  './ost-mesh-app.css?v=3',
+  './ost-mesh-chat.css?v=1',
+  './ost-mesh-layout.css?v=1',
+  './ost-mesh-call.js?v=3',
+  './ost-social.js?v=6',
+  './ost-social.css?v=3',
   './ost-apps-viewer.js?v=3',
   './ost-apps-viewer.css?v=1',
   // OST Studio (studio.html) — same ?v= strings as studio.html uses
